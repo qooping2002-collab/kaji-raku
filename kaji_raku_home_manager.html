@@ -1,0 +1,563 @@
+
+<style>
+:root{--accent:#2D7A5C;--accent-light:#E8F5EE;--accent-mid:#9FE1CB;--warm:#F7F4EF;--card-border:0.5px solid var(--color-border-tertiary)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:var(--color-background-tertiary)}
+.app{max-width:400px;margin:0 auto;min-height:600px;background:var(--color-background-tertiary)}
+.header{background:var(--color-background-primary);border-bottom:var(--card-border);padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+.header-title{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.header-sub{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.tabs{display:flex;background:var(--color-background-primary);border-bottom:var(--card-border);overflow:hidden}
+.tab{flex:1;padding:10px 4px;text-align:center;font-size:12px;color:var(--color-text-secondary);cursor:pointer;border:none;background:none;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tab i{font-size:18px}
+.tab.active{color:#2D7A5C;border-bottom:2px solid #2D7A5C;font-weight:500}
+.screen{display:none;padding:12px}
+.screen.active{display:block}
+
+/* Recipe */
+.fab{position:fixed;bottom:20px;right:20px;width:48px;height:48px;border-radius:50%;background:#2D7A5C;color:#fff;border:none;cursor:pointer;font-size:24px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(45,122,92,0.35);z-index:100}
+.search-bar{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:var(--card-border);padding:8px 12px;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.search-bar input{border:none;background:none;flex:1;font-size:14px;color:var(--color-text-primary);outline:none}
+.search-bar i{color:var(--color-text-secondary);font-size:16px}
+.cat-scroll{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px;scrollbar-width:none}
+.cat-scroll::-webkit-scrollbar{display:none}
+.cat-btn{flex-shrink:0;padding:5px 12px;border-radius:20px;border:var(--card-border);background:var(--color-background-primary);font-size:12px;cursor:pointer;color:var(--color-text-secondary);white-space:nowrap;transition:all .15s}
+.cat-btn.active{background:#2D7A5C;color:#fff;border-color:#2D7A5C}
+.recipe-grid{display:flex;flex-direction:column;gap:10px}
+.recipe-card{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:var(--card-border);padding:14px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:12px}
+.recipe-card:hover{border-color:var(--color-border-secondary)}
+.recipe-emoji{width:48px;height:48px;background:var(--accent-light);border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.recipe-info{flex:1;min-width:0}
+.recipe-name{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:3px}
+.recipe-meta{font-size:12px;color:var(--color-text-secondary);display:flex;gap:8px}
+.recipe-tag{font-size:11px;padding:2px 8px;border-radius:10px;background:var(--accent-light);color:#2D7A5C;font-weight:500}
+.recipe-fav{color:var(--color-text-secondary);font-size:18px;padding:4px;cursor:pointer;background:none;border:none}
+.recipe-fav.on{color:#E24B4A}
+
+/* Detail modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:200;display:none;align-items:flex-end}
+.modal-overlay.open{display:flex}
+.modal{background:var(--color-background-primary);border-radius:16px 16px 0 0;width:100%;max-height:85vh;overflow-y:auto;padding:20px}
+.modal-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--color-text-secondary);padding:0}
+.modal-emoji{font-size:40px;margin-bottom:8px}
+.modal-title{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.modal-sub{font-size:13px;color:var(--color-text-secondary);margin-top:3px;display:flex;gap:12px}
+.section-label{font-size:12px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 8px}
+.ingredient-list{display:flex;flex-direction:column;gap:6px}
+.ingredient-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:6px 0;border-bottom:var(--card-border)}
+.ingredient-row:last-child{border:none}
+.step-list{display:flex;flex-direction:column;gap:10px}
+.step-row{display:flex;gap:10px;align-items:flex-start}
+.step-num{width:24px;height:24px;border-radius:50%;background:#2D7A5C;color:#fff;font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.step-text{font-size:14px;color:var(--color-text-primary);line-height:1.6}
+.memo-box{background:var(--warm);border-radius:var(--border-radius-md);padding:10px 12px;font-size:13px;color:var(--color-text-secondary);margin-top:8px}
+
+/* Add form */
+.add-form{background:var(--color-background-primary);border-radius:16px 16px 0 0;width:100%;max-height:90vh;overflow-y:auto;padding:20px}
+.form-group{margin-bottom:14px}
+.form-label{font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:6px;display:block}
+.form-input{width:100%;background:var(--color-background-secondary);border:var(--card-border);border-radius:var(--border-radius-md);padding:9px 12px;font-size:14px;color:var(--color-text-primary);outline:none}
+.form-input:focus{border-color:#2D7A5C}
+.form-textarea{resize:vertical;min-height:80px;font-family:inherit}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.emoji-picker{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.ep-item{width:36px;height:36px;border-radius:var(--border-radius-md);border:var(--card-border);background:var(--color-background-secondary);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;transition:.1s}
+.ep-item.sel{border:2px solid #2D7A5C;background:var(--accent-light)}
+.btn-primary{width:100%;padding:11px;background:#2D7A5C;color:#fff;border:none;border-radius:var(--border-radius-md);font-size:14px;font-weight:500;cursor:pointer;margin-top:8px}
+.btn-ghost{width:100%;padding:10px;background:none;color:var(--color-text-secondary);border:var(--card-border);border-radius:var(--border-radius-md);font-size:14px;cursor:pointer;margin-top:6px}
+.ingr-input-row{display:flex;gap:6px;margin-bottom:6px}
+.ingr-input-row input{flex:1}
+.ingr-input-row button{background:none;border:var(--card-border);border-radius:var(--border-radius-md);padding:6px 8px;cursor:pointer;color:var(--color-text-secondary);font-size:14px}
+
+/* Checklist / House / Budget */
+.section-card{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:var(--card-border);padding:14px;margin-bottom:10px}
+.section-card-title{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.check-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:var(--card-border);cursor:pointer}
+.check-row:last-child{border:none}
+.check-box{width:20px;height:20px;border-radius:5px;border:1.5px solid var(--color-border-secondary);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:.15s}
+.check-box.checked{background:#2D7A5C;border-color:#2D7A5C;color:#fff}
+.check-label{font-size:14px;color:var(--color-text-primary);flex:1}
+.check-label.done{color:var(--color-text-secondary);text-decoration:line-through}
+.progress-bar{height:6px;background:var(--color-background-secondary);border-radius:3px;margin-bottom:12px;overflow:hidden}
+.progress-fill{height:100%;background:#2D7A5C;border-radius:3px;transition:width .3s}
+
+/* Budget */
+.budget-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.bstat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px}
+.bstat-label{font-size:11px;color:var(--color-text-secondary)}
+.bstat-val{font-size:18px;font-weight:500;margin-top:3px}
+.bstat-val.income{color:#2D7A5C}
+.bstat-val.expense{color:#E24B4A}
+.bstat-val.balance{color:var(--color-text-primary)}
+.budget-list{display:flex;flex-direction:column;gap:8px}
+.budget-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--color-background-primary);border:var(--card-border);border-radius:var(--border-radius-md)}
+.budget-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.budget-item-name{flex:1;font-size:14px;color:var(--color-text-primary)}
+.budget-item-amt{font-size:14px;font-weight:500}
+.budget-item-amt.income{color:#2D7A5C}
+.budget-item-amt.expense{color:#E24B4A}
+.budget-cat{font-size:11px;color:var(--color-text-secondary)}
+
+/* Memo */
+.memo-card{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:var(--card-border);padding:14px;margin-bottom:10px;cursor:pointer}
+.memo-card-title{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.memo-card-date{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.memo-card-preview{font-size:13px;color:var(--color-text-secondary);margin-top:6px;line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tag-chip{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;margin-right:4px;margin-top:4px}
+.tag-recipe{background:var(--accent-light);color:#2D7A5C}
+.tag-house{background:#E6F1FB;color:#185FA5}
+.tag-money{background:#FAEEDA;color:#854F0B}
+.empty-state{text-align:center;padding:40px 16px;color:var(--color-text-secondary);font-size:14px}
+.empty-icon{font-size:40px;margin-bottom:12px;color:var(--color-border-secondary)}
+</style>
+
+<h2 class="sr-only">家事ラク手帳 — レシピ・家事・家計の管理アプリ</h2>
+
+<div class="app">
+  <div class="header">
+    <div>
+      <div class="header-title">🍀 家事ラク手帳</div>
+      <div class="header-sub">レシピ・家事・家計を一括管理</div>
+    </div>
+    <i class="ti ti-user-circle" style="font-size:24px;color:var(--color-text-secondary)" aria-hidden="true"></i>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('recipe')" aria-label="レシピタブ">
+      <i class="ti ti-soup" aria-hidden="true"></i>レシピ
+    </button>
+    <button class="tab" onclick="switchTab('chore')" aria-label="家事タブ">
+      <i class="ti ti-home" aria-hidden="true"></i>家事
+    </button>
+    <button class="tab" onclick="switchTab('budget')" aria-label="家計タブ">
+      <i class="ti ti-wallet" aria-hidden="true"></i>家計
+    </button>
+    <button class="tab" onclick="switchTab('memo')" aria-label="メモタブ">
+      <i class="ti ti-notes" aria-hidden="true"></i>メモ
+    </button>
+  </div>
+
+  <!-- RECIPE SCREEN -->
+  <div id="screen-recipe" class="screen active">
+    <div class="search-bar">
+      <i class="ti ti-search" aria-hidden="true"></i>
+      <input type="text" placeholder="レシピを検索…" id="recipe-search" oninput="filterRecipes()">
+    </div>
+    <div class="cat-scroll" id="cat-scroll"></div>
+    <div class="recipe-grid" id="recipe-list"></div>
+    <div id="recipe-empty" class="empty-state" style="display:none">
+      <div class="empty-icon"><i class="ti ti-chef-hat"></i></div>
+      レシピがまだありません<br>＋ボタンで追加しよう
+    </div>
+  </div>
+
+  <!-- CHORE SCREEN -->
+  <div id="screen-chore" class="screen">
+    <div class="section-card">
+      <div class="section-card-title"><i class="ti ti-check" aria-hidden="true"></i>今日の家事チェック</div>
+      <div class="progress-bar"><div class="progress-fill" id="chore-progress" style="width:0%"></div></div>
+      <div id="chore-list"></div>
+    </div>
+    <div class="section-card">
+      <div class="section-card-title"><i class="ti ti-calendar-week" aria-hidden="true"></i>週次ルーティン</div>
+      <div id="weekly-list"></div>
+    </div>
+  </div>
+
+  <!-- BUDGET SCREEN -->
+  <div id="screen-budget" class="screen">
+    <div class="budget-summary" id="budget-summary"></div>
+    <div style="margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">
+      <span style="font-size:13px;font-weight:500;color:var(--color-text-secondary)">今月の収支</span>
+      <button class="cat-btn active" onclick="openBudgetAdd()" style="padding:4px 10px;font-size:11px">＋ 追加</button>
+    </div>
+    <div class="budget-list" id="budget-list"></div>
+  </div>
+
+  <!-- MEMO SCREEN -->
+  <div id="screen-memo" class="screen">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+      <button class="cat-btn active" onclick="openMemoAdd()" style="padding:5px 12px">＋ メモを追加</button>
+    </div>
+    <div id="memo-list"></div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detail-overlay" onclick="closeModal('detail-overlay')">
+  <div class="modal" onclick="event.stopPropagation()" id="detail-modal"></div>
+</div>
+
+<!-- Add Recipe Modal -->
+<div class="modal-overlay" id="add-overlay" onclick="closeModal('add-overlay')">
+  <div class="add-form" onclick="event.stopPropagation()" id="add-form">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <span style="font-size:16px;font-weight:500;color:var(--color-text-primary)">レシピを追加</span>
+      <button class="modal-close" onclick="closeModal('add-overlay')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">アイコン</label>
+      <div class="emoji-picker" id="emoji-picker"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">料理名</label>
+      <input class="form-input" id="f-name" placeholder="例：鶏の照り焼き">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">カテゴリ</label>
+        <select class="form-input" id="f-cat">
+          <option>和食</option><option>洋食</option><option>中華</option>
+          <option>汁物</option><option>副菜</option><option>お菓子</option><option>その他</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">調理時間（分）</label>
+        <input class="form-input" id="f-time" type="number" placeholder="20">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">材料</label>
+      <div id="ingr-rows">
+        <div class="ingr-input-row">
+          <input class="form-input" placeholder="材料名" style="flex:2">
+          <input class="form-input" placeholder="量" style="flex:1">
+          <button onclick="addIngrRow()"><i class="ti ti-plus"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">作り方（改行で各ステップ）</label>
+      <textarea class="form-input form-textarea" id="f-steps" placeholder="1. 鶏肉を一口大に切る&#10;2. フライパンを熱する&#10;3. ..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">メモ・コツ</label>
+      <textarea class="form-input form-textarea" id="f-memo" placeholder="冷凍保存OK、子どもウケ◎など" style="min-height:50px"></textarea>
+    </div>
+    <button class="btn-primary" onclick="saveRecipe()">保存する</button>
+    <button class="btn-ghost" onclick="closeModal('add-overlay')">キャンセル</button>
+  </div>
+</div>
+
+<!-- Budget Add Modal -->
+<div class="modal-overlay" id="budget-overlay" onclick="closeModal('budget-overlay')">
+  <div class="add-form" onclick="event.stopPropagation()">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <span style="font-size:16px;font-weight:500">収支を追加</span>
+      <button class="modal-close" onclick="closeModal('budget-overlay')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">種別</label>
+      <div style="display:flex;gap:8px">
+        <button id="bt-exp" class="cat-btn active" onclick="toggleType('expense')" style="flex:1">支出</button>
+        <button id="bt-inc" class="cat-btn" onclick="toggleType('income')" style="flex:1">収入</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">項目名</label>
+      <input class="form-input" id="b-name" placeholder="例：食費、電気代">
+    </div>
+    <div class="form-group">
+      <label class="form-label">金額（円）</label>
+      <input class="form-input" id="b-amount" type="number" placeholder="0">
+    </div>
+    <div class="form-group">
+      <label class="form-label">カテゴリ</label>
+      <select class="form-input" id="b-cat">
+        <option>食費</option><option>光熱費</option><option>日用品</option><option>医療費</option>
+        <option>教育費</option><option>交通費</option><option>娯楽</option><option>給与</option><option>その他</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="saveBudget()">保存する</button>
+    <button class="btn-ghost" onclick="closeModal('budget-overlay')">キャンセル</button>
+  </div>
+</div>
+
+<!-- Memo Add Modal -->
+<div class="modal-overlay" id="memo-overlay" onclick="closeModal('memo-overlay')">
+  <div class="add-form" onclick="event.stopPropagation()">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <span style="font-size:16px;font-weight:500">メモを追加</span>
+      <button class="modal-close" onclick="closeModal('memo-overlay')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">タイトル</label>
+      <input class="form-input" id="m-title" placeholder="例：洗濯のコツ">
+    </div>
+    <div class="form-group">
+      <label class="form-label">タグ</label>
+      <select class="form-input" id="m-tag">
+        <option value="recipe">🍳 料理</option>
+        <option value="house">🏠 家事</option>
+        <option value="money">💰 家計</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">内容</label>
+      <textarea class="form-input form-textarea" id="m-body" placeholder="気づいたことや工夫を記録…" style="min-height:120px"></textarea>
+    </div>
+    <button class="btn-primary" onclick="saveMemo()">保存する</button>
+    <button class="btn-ghost" onclick="closeModal('memo-overlay')">キャンセル</button>
+  </div>
+</div>
+
+<button class="fab" id="fab-btn" onclick="openAddRecipe()" aria-label="レシピを追加">
+  <i class="ti ti-plus" aria-hidden="true"></i>
+</button>
+
+<script>
+const EMOJIS=['🍳','🍜','🍱','🥘','🍲','🥗','🍛','🍝','🥩','🐟','🥦','🍜','🍰','🍞','🥚'];
+let selEmoji='🍳';
+let budgetType='expense';
+let activeTab='recipe';
+
+const defaultRecipes=[
+  {id:1,name:'鶏の照り焼き',emoji:'🥩',cat:'和食',time:20,favs:true,ingredients:[{n:'鶏もも肉',q:'300g'},{n:'醤油',q:'大さじ2'},{n:'みりん',q:'大さじ2'},{n:'砂糖',q:'小さじ1'}],steps:['鶏肉を一口大に切る','フライパンに油を熱し、皮目から焼く','火が通ったら調味料を加えて絡める'],memo:'冷凍OK。弁当にも◎'},
+  {id:2,name:'豚汁',emoji:'🍲',cat:'汁物',time:25,favs:false,ingredients:[{n:'豚バラ',q:'150g'},{n:'大根',q:'1/4本'},{n:'にんじん',q:'1/2本'},{n:'こんにゃく',q:'1/2枚'},{n:'味噌',q:'大さじ3'}],steps:['野菜を切る','豚肉を炒める','水と野菜を加えて煮込む','味噌を溶き入れる'],memo:'翌日さらに美味しい'},
+  {id:3,name:'ポテトサラダ',emoji:'🥗',cat:'副菜',time:30,favs:true,ingredients:[{n:'じゃがいも',q:'3個'},{n:'ハム',q:'50g'},{n:'きゅうり',q:'1本'},{n:'マヨネーズ',q:'大さじ3'}],steps:['じゃがいもを茹でてつぶす','具材を混ぜ合わせる','マヨネーズで和える'],memo:'2日冷蔵保存可'},
+];
+const defaultChores=[
+  {id:1,text:'朝ごはんの準備',done:false},{id:2,text:'食器洗い',done:false},
+  {id:3,text:'洗濯を回す',done:false},{id:4,text:'洗濯物を干す',done:false},
+  {id:5,text:'床掃除（リビング）',done:false},{id:6,text:'夕食の準備',done:false},
+];
+const defaultWeekly=[
+  {id:1,text:'シーツ交換',done:false},{id:2,text:'浴室掃除',done:false},
+  {id:3,text:'冷蔵庫整理',done:false},{id:4,text:'ゴミまとめ',done:false},
+];
+const defaultBudget=[
+  {id:1,name:'食費',type:'expense',amount:32000,cat:'食費',dot:'#E24B4A'},
+  {id:2,name:'光熱費',type:'expense',amount:15000,cat:'光熱費',dot:'#EF9F27'},
+  {id:3,name:'給与',type:'income',amount:280000,cat:'給与',dot:'#2D7A5C'},
+  {id:4,name:'日用品',type:'expense',amount:8000,cat:'日用品',dot:'#378ADD'},
+];
+
+const load=k=>{ try{const v=sessionStorage.getItem(k);return v?JSON.parse(v):null}catch{return null}};
+const save=(k,v)=>{try{sessionStorage.setItem(k,JSON.stringify(v))}catch{}};
+
+let recipes=load('hk_recipes')||defaultRecipes;
+let chores=load('hk_chores')||defaultChores;
+let weekly=load('hk_weekly')||defaultWeekly;
+let budgets=load('hk_budget')||defaultBudget;
+let memos=load('hk_memos')||[];
+let activeFilter='全部';
+let ingrRows=1;
+
+function getCategories(){const cats=['全部',...new Set(recipes.map(r=>r.cat))];return cats;}
+
+function renderCats(){
+  const c=document.getElementById('cat-scroll');
+  c.innerHTML=getCategories().map(cat=>`<button class="cat-btn${cat===activeFilter?' active':''}" onclick="setFilter('${cat}')">${cat}</button>`).join('');
+}
+
+function setFilter(f){activeFilter=f;renderCats();renderRecipes();}
+
+function filterRecipes(){renderRecipes();}
+
+function renderRecipes(){
+  const search=document.getElementById('recipe-search').value.toLowerCase();
+  let list=recipes.filter(r=>{
+    const matchCat=activeFilter==='全部'||r.cat===activeFilter;
+    const matchSearch=!search||r.name.toLowerCase().includes(search);
+    return matchCat&&matchSearch;
+  });
+  const el=document.getElementById('recipe-list');
+  const empty=document.getElementById('recipe-empty');
+  if(!list.length){el.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  el.innerHTML=list.map(r=>`
+    <div class="recipe-card" onclick="openDetail(${r.id})">
+      <div class="recipe-emoji">${r.emoji}</div>
+      <div class="recipe-info">
+        <div class="recipe-name">${r.name}</div>
+        <div class="recipe-meta">
+          <span class="recipe-tag">${r.cat}</span>
+          <span><i class="ti ti-clock" style="font-size:12px" aria-hidden="true"></i> ${r.time}分</span>
+        </div>
+      </div>
+      <button class="recipe-fav${r.favs?' on':''}" onclick="event.stopPropagation();toggleFav(${r.id})" aria-label="お気に入り">
+        <i class="ti ti-heart${r.favs?'-filled':''}" aria-hidden="true"></i>
+      </button>
+    </div>
+  `).join('');
+}
+
+function toggleFav(id){
+  const r=recipes.find(x=>x.id===id);
+  if(r){r.favs=!r.favs;save('hk_recipes',recipes);renderRecipes();}
+}
+
+function openDetail(id){
+  const r=recipes.find(x=>x.id===id);
+  if(!r)return;
+  const m=document.getElementById('detail-modal');
+  m.innerHTML=`
+    <div class="modal-header">
+      <div>
+        <div class="modal-emoji">${r.emoji}</div>
+        <div class="modal-title">${r.name}</div>
+        <div class="modal-sub"><span><i class="ti ti-tag" aria-hidden="true"></i> ${r.cat}</span><span><i class="ti ti-clock" aria-hidden="true"></i> ${r.time}分</span></div>
+      </div>
+      <button class="modal-close" onclick="closeModal('detail-overlay')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="section-label">材料</div>
+    <div class="ingredient-list">${r.ingredients.map(i=>`<div class="ingredient-row"><span>${i.n}</span><span style="color:var(--color-text-secondary)">${i.q}</span></div>`).join('')}</div>
+    <div class="section-label">作り方</div>
+    <div class="step-list">${r.steps.map((s,i)=>`<div class="step-row"><div class="step-num">${i+1}</div><div class="step-text">${s}</div></div>`).join('')}</div>
+    ${r.memo?`<div class="section-label">メモ</div><div class="memo-box">💡 ${r.memo}</div>`:''}
+    <div style="margin-top:16px;display:flex;gap:8px">
+      <button class="btn-ghost" style="flex:1;margin:0" onclick="deleteRecipe(${r.id})"><i class="ti ti-trash" aria-hidden="true"></i> 削除</button>
+    </div>
+  `;
+  document.getElementById('detail-overlay').classList.add('open');
+}
+
+function deleteRecipe(id){
+  if(!confirm('このレシピを削除しますか？'))return;
+  recipes=recipes.filter(r=>r.id!==id);
+  save('hk_recipes',recipes);
+  closeModal('detail-overlay');
+  renderCats();renderRecipes();
+}
+
+function openAddRecipe(){
+  document.getElementById('f-name').value='';
+  document.getElementById('f-time').value='';
+  document.getElementById('f-steps').value='';
+  document.getElementById('f-memo').value='';
+  document.getElementById('ingr-rows').innerHTML=`<div class="ingr-input-row"><input class="form-input" placeholder="材料名" style="flex:2"><input class="form-input" placeholder="量" style="flex:1"><button onclick="addIngrRow()"><i class="ti ti-plus"></i></button></div>`;
+  ingrRows=1;
+  selEmoji='🍳';
+  const ep=document.getElementById('emoji-picker');
+  ep.innerHTML=EMOJIS.map(e=>`<div class="ep-item${e===selEmoji?' sel':''}" onclick="pickEmoji('${e}')">${e}</div>`).join('');
+  document.getElementById('add-overlay').classList.add('open');
+}
+
+function pickEmoji(e){selEmoji=e;document.querySelectorAll('.ep-item').forEach(el=>{el.classList.toggle('sel',el.textContent===e);});}
+
+function addIngrRow(){
+  const c=document.getElementById('ingr-rows');
+  const d=document.createElement('div');d.className='ingr-input-row';
+  d.innerHTML=`<input class="form-input" placeholder="材料名" style="flex:2"><input class="form-input" placeholder="量" style="flex:1"><button onclick="this.parentElement.remove()"><i class="ti ti-minus"></i></button>`;
+  c.appendChild(d);
+}
+
+function saveRecipe(){
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){alert('料理名を入力してください');return;}
+  const stepsRaw=document.getElementById('f-steps').value.trim();
+  const steps=stepsRaw?stepsRaw.split('\n').filter(s=>s.trim()).map(s=>s.replace(/^\d+\.\s*/,'')):[];
+  const ingrInputs=document.querySelectorAll('#ingr-rows .ingr-input-row');
+  const ingredients=[];
+  ingrInputs.forEach(row=>{const ins=row.querySelectorAll('input');if(ins[0].value.trim())ingredients.push({n:ins[0].value.trim(),q:ins[1].value.trim()});});
+  const r={id:Date.now(),name,emoji:selEmoji,cat:document.getElementById('f-cat').value,time:parseInt(document.getElementById('f-time').value)||0,favs:false,ingredients,steps,memo:document.getElementById('f-memo').value.trim()};
+  recipes.unshift(r);save('hk_recipes',recipes);
+  closeModal('add-overlay');renderCats();renderRecipes();
+}
+
+function renderChores(){
+  const done=chores.filter(c=>c.done).length;
+  const pct=chores.length?Math.round(done/chores.length*100):0;
+  document.getElementById('chore-progress').style.width=pct+'%';
+  const el=document.getElementById('chore-list');
+  el.innerHTML=chores.map(c=>`
+    <div class="check-row" onclick="toggleChore(${c.id})">
+      <div class="check-box${c.done?' checked':''}">${c.done?'<i class="ti ti-check" style="font-size:12px" aria-hidden="true"></i>':''}</div>
+      <span class="check-label${c.done?' done':''}">${c.text}</span>
+    </div>
+  `).join('');
+  const el2=document.getElementById('weekly-list');
+  el2.innerHTML=weekly.map(c=>`
+    <div class="check-row" onclick="toggleWeekly(${c.id})">
+      <div class="check-box${c.done?' checked':''}">${c.done?'<i class="ti ti-check" style="font-size:12px" aria-hidden="true"></i>':''}</div>
+      <span class="check-label${c.done?' done':''}">${c.text}</span>
+    </div>
+  `).join('');
+}
+
+function toggleChore(id){const c=chores.find(x=>x.id===id);if(c){c.done=!c.done;save('hk_chores',chores);renderChores();}}
+function toggleWeekly(id){const c=weekly.find(x=>x.id===id);if(c){c.done=!c.done;save('hk_weekly',weekly);renderChores();}}
+
+function renderBudget(){
+  const income=budgets.filter(b=>b.type==='income').reduce((s,b)=>s+b.amount,0);
+  const expense=budgets.filter(b=>b.type==='expense').reduce((s,b)=>s+b.amount,0);
+  const balance=income-expense;
+  document.getElementById('budget-summary').innerHTML=`
+    <div class="bstat"><div class="bstat-label">収入</div><div class="bstat-val income">¥${income.toLocaleString()}</div></div>
+    <div class="bstat"><div class="bstat-label">支出</div><div class="bstat-val expense">¥${expense.toLocaleString()}</div></div>
+    <div class="bstat"><div class="bstat-label">残高</div><div class="bstat-val balance" style="color:${balance>=0?'#2D7A5C':'#E24B4A'}">¥${balance.toLocaleString()}</div></div>
+    <div class="bstat"><div class="bstat-label">件数</div><div class="bstat-val">${budgets.length}件</div></div>
+  `;
+  document.getElementById('budget-list').innerHTML=budgets.map(b=>`
+    <div class="budget-item">
+      <div class="budget-dot" style="background:${b.type==='income'?'#2D7A5C':'#E24B4A'}"></div>
+      <div style="flex:1">
+        <div class="budget-item-name">${b.name}</div>
+        <div class="budget-cat">${b.cat}</div>
+      </div>
+      <div class="budget-item-amt ${b.type}">${b.type==='income'?'+':'-'}¥${b.amount.toLocaleString()}</div>
+      <button onclick="deleteBudget(${b.id})" style="background:none;border:none;cursor:pointer;color:var(--color-text-secondary);padding:0 4px;font-size:16px"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>
+  `).join('');
+}
+
+function deleteBudget(id){budgets=budgets.filter(b=>b.id!==id);save('hk_budget',budgets);renderBudget();}
+
+function openBudgetAdd(){budgetType='expense';document.getElementById('bt-exp').classList.add('active');document.getElementById('bt-inc').classList.remove('active');document.getElementById('b-name').value='';document.getElementById('b-amount').value='';document.getElementById('budget-overlay').classList.add('open');}
+
+function toggleType(t){budgetType=t;document.getElementById('bt-exp').classList.toggle('active',t==='expense');document.getElementById('bt-inc').classList.toggle('active',t==='income');}
+
+function saveBudget(){
+  const name=document.getElementById('b-name').value.trim();
+  const amount=parseInt(document.getElementById('b-amount').value)||0;
+  if(!name||!amount){alert('項目名と金額を入力してください');return;}
+  budgets.unshift({id:Date.now(),name,type:budgetType,amount,cat:document.getElementById('b-cat').value});
+  save('hk_budget',budgets);closeModal('budget-overlay');renderBudget();
+}
+
+function renderMemos(){
+  const el=document.getElementById('memo-list');
+  if(!memos.length){el.innerHTML=`<div class="empty-state"><div class="empty-icon"><i class="ti ti-notes"></i></div>メモがまだありません<br>追加ボタンで記録しよう</div>`;return;}
+  const tagLabel={recipe:'🍳 料理',house:'🏠 家事',money:'💰 家計'};
+  el.innerHTML=memos.map(m=>`
+    <div class="memo-card">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div class="memo-card-title">${m.title}</div>
+        <button onclick="deleteMemo(${m.id})" style="background:none;border:none;cursor:pointer;color:var(--color-text-secondary);font-size:16px"><i class="ti ti-x"></i></button>
+      </div>
+      <div class="memo-card-date">${m.date}</div>
+      <span class="tag-chip tag-${m.tag}">${tagLabel[m.tag]||m.tag}</span>
+      <div class="memo-card-preview">${m.body}</div>
+    </div>
+  `).join('');
+}
+
+function deleteMemo(id){memos=memos.filter(m=>m.id!==id);save('hk_memos',memos);renderMemos();}
+
+function openMemoAdd(){document.getElementById('m-title').value='';document.getElementById('m-body').value='';document.getElementById('memo-overlay').classList.add('open');}
+
+function saveMemo(){
+  const title=document.getElementById('m-title').value.trim();
+  const body=document.getElementById('m-body').value.trim();
+  if(!title){alert('タイトルを入力してください');return;}
+  const now=new Date();const date=`${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')}`;
+  memos.unshift({id:Date.now(),title,tag:document.getElementById('m-tag').value,body,date});
+  save('hk_memos',memos);closeModal('memo-overlay');renderMemos();
+}
+
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+function switchTab(tab){
+  activeTab=tab;
+  document.querySelectorAll('.tab').forEach((t,i)=>{const tabs=['recipe','chore','budget','memo'];t.classList.toggle('active',tabs[i]===tab);});
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+tab).classList.add('active');
+  const fab=document.getElementById('fab-btn');
+  fab.style.display=tab==='recipe'?'flex':'none';
+  if(tab==='chore')renderChores();
+  if(tab==='budget')renderBudget();
+  if(tab==='memo')renderMemos();
+}
+
+renderCats();renderRecipes();
+</script>
